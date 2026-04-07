@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+:root {
+  --preto-puro:      #000000;
+  --azul-abissal:    #050A15;
+  --superficie:      #0C1220;
+  --superficie-2:    #111827;
+  --branco-puro:     #FFFFFF;
+  --azul-eletrico:   #1E90FF;
+  --azul-escuro:     #1060CC;
+  --texto-apoio:     rgba(255, 255, 255, 0.70);
+  --texto-muted:     rgba(255, 255, 255, 0.40);
+  --borda-sutil:     rgba(255, 255, 255, 0.08);
+  --fonte-display:   'Syne', sans-serif;
+  --fonte-body:      'Barlow', sans-serif;
+}
+
+.carousel-slide-container {
+  position: relative;
+  width: 1080px;
+  height: 1080px;
+  overflow: hidden;
+  background: #000000;
+  color: #FFFFFF;
+  font-family: var(--fonte-body);
+}
+
+.carousel-slide-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.mold-base {
+  display: flex;
+  flex-direction: column;
+  padding: 80px;
+  height: 100%;
+  background: #000000;
+  position: relative;
+  overflow: hidden;
+}
+
+.mold-cover {
+  display: flex;
+  flex-direction: column;
+  padding: 80px;
+  height: 100%;
+  background: #000000;
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: radial-gradient(circle at center, var(--azul-abissal) 0%, var(--preto-puro) 100%);
+}
+
+.mold-text {
+  display: flex;
+  flex-direction: column;
+  padding: 80px;
+  height: 100%;
+  background: #000000;
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: #000000;
+}
+
+.mold-step-print {
+  display: flex;
+  flex-direction: column;
+  padding: 80px;
+  height: 100%;
+  background: #000000;
+  position: relative;
+  overflow: hidden;
+  background: var(--superficie);
+}
+
+.mold-impact {
+  display: flex;
+  flex-direction: column;
+  padding: 80px;
+  height: 100%;
+  background: #000000;
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: var(--azul-abissal);
+}
+
+.mold-cta {
+  display: flex;
+  flex-direction: column;
+  padding: 80px;
+  height: 100%;
+  background: #000000;
+  position: relative;
+  overflow: hidden;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background: #000000;
+}
+
+.carousel-footer {
+  position: absolute;
+  bottom: 40px;
+  left: 80px;
+  right: 80px;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--borda-sutil);
+  padding-top: 20px;
+  font-family: var(--fonte-body);
+  font-size: 13px;
+  color: var(--texto-muted);
+  text-transform: uppercase;
+  z-index: 101;
+}
+
+.pencil-sketch {
+  position: absolute;
+  pointer-events: none;
+  z-index: 101;
+  stroke: var(--azul-eletrico);
+  stroke-width: 2px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sketch-underline {
+  position: absolute;
+  bottom: -5px;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  stroke: var(--azul-eletrico);
+  stroke-width: 2px;
+  fill: none;
+}

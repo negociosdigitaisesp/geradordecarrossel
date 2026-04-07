@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Carrossel — CAROUSEL ARCHITECT v3.1</title>
+
+  <!-- Google Fonts identificadas pelo AGENTE 1 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <!-- html-to-image para exportação PNG -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.13/html-to-image.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0a0a0a; display:flex; flex-direction:column;
+           align-items:center; min-height:100vh; }
+
+    :root {
+      --cor-primaria:    #0A24C2;
+      --cor-secundaria:  #000000;
+      --cor-acento:      #3B5BFF;
+      --cor-fundo:       #EAEAEA;
+      --cor-texto:       #FFFFFF;
+      --cor-texto-muted: #CCCCCC;
+      --fonte-display:   'Anton', sans-serif;
+      --fonte-body:      'Inter', sans-serif;
+    }
+
+    .slide {
+      position: relative;
+      width: 1080px;
+      height: 1080px;
+      overflow: hidden;
+      flex-direction: column;
+    }
+
+    .slide-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-color: var(--cor-fundo);
+      filter: brightness(0.55);
+      z-index: 0;
+      transition: background-image 0.6s ease;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.15) 0%,
+        rgba(0,0,0,0.40) 40%,
+        rgba(0,0,0,0.85) 100%
+      );
+      z-index: 1;
+    }
+
+    .content {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 56px 72px;
+    }
+
+    h1 {
+      font-family: var(--fonte-display);
+      font-weight: 400;
+      font-size: 110px;
+      color: var(--cor-texto);
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .destaque { color: var(--cor-acento); }
+
+    .acima {
+      font-family: var(--fonte-body);
+      font-weight: 300;
+      font-size: 26px;
+      color: rgba(255,255,255,0.65);
+      text-transform: lowercase;
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      font-family: var(--fonte-body);
+      font-weight: 400;
+      font-size: 26px;
+      color: rgba(255,255,255,0.85);
+      margin-top: 10px;
+    }
+
+    .loop {
+      font-family: var(--fonte-body);
+      font-weight: 500;
+      font-style: italic;
+      font-size: 22px;
+      color: var(--cor-acento);
+      margin-top: 24px;
+    }
+
+    .pills {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 13px;
+      color: #fff;
+      font-family: var(--fonte-body);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-family: var(--fonte-body);
+      font-size: 13px;
+      color: rgba(255,255,255,0.30);
+    }
+
+    .badge {
+      border: 1px solid var(--cor-acento);
+      border-radius: 50px;
+      padding: 6px 16px;
+      color: var(--cor-acento);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    .btn-cta {
+      display: inline-block;
+      background: var(--cor-acento);
+      color: #ffffff;
+      font-family: var(--fonte-body);
+      font-weight: 700;
+      font-size: 19px;
+      padding: 18px 48px;
+      border-radius: 50px;
+      margin-top: 28px;
+      text-align: center;
+      letter-spacing: 0.5px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loading-overlay" style="
+  position:fixed; inset:0; background:#0a0a0a;
+  display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  z-index:9999; font-family:sans-serif; color:#fff; gap:14px;
+">
+  <div style="font-size:28px">✦</div>
+  <h2 style="font-size:20px;margin:0;font-weight:600">
+    Gerando imagens do carrossel...
+  </h2>
+  <p id="loading-status" style="font-size:13px;color:#888;margin:0">
+    Conectando à Pixazo API...
+  </p>
+  <div style="
+    width:240px; height:4px; background:#1a1a1a;
+    border-radius:99px; overflow:hidden; margin-top:4px;
+  ">
+    <div id="loading-bar" style="
+      height:100%; width:0%; background:var(--cor-acento);
+      border-radius:99px; transition:width 0.4s ease;
+    "></div>
+  </div>
+  <p id="loading-error" style="
+    font-size:12px;color:#ff6b6b;margin:0;
+    display:none;max-width:340px;text-align:center;
+  "></p>
+  <button id="btn-retry" onclick="startGeneration()" style="
+    display:none; background:var(--cor-acento); color:#fff;
+    border:none; padding:10px 28px; border-radius:50px;
+    font-size:14px; font-weight:700; cursor:pointer; margin-top:8px;
+  ">↺ Tentar Novamente</button>
+</div>
+
+<div id="controles" style="
+  display:none; justify-content:center; align-items:center;
+  gap:12px; padding:16px 0; background:#111; width: 100%;
+  font-family:sans-serif;
+">
+  <button onclick="changeSlide(-1)" style="
+    background:#1a1a1a; color:#fff; border:1px solid #333;
+    padding:10px 24px; border-radius:8px; font-size:14px; cursor:pointer;
+  ">← Anterior</button>
+
+  <span id="slide-counter" style="color:#888;font-size:13px;min-width:60px;text-align:center">
+    1 / 6
+  </span>
+
+  <button onclick="changeSlide(1)" style="
+    background:#1a1a1a; color:#fff; border:1px solid #333;
+    padding:10px 24px; border-radius:8px; font-size:14px; cursor:pointer;
+  ">Próximo →</button>
+
+  <button id="btn-download" onclick="downloadAllPNG()" style="
+    background:var(--cor-acento); color:#fff; border:none;
+    padding:10px 24px; border-radius:8px; font-size:14px;
+    font-weight:700; cursor:pointer; margin-left:12px;
+  ">⬇ Baixar todos como PNG</button>
+</div>
+
+<div id="carousel-container" style="display:none">
+
+  <!-- SLIDE 1 -->
+  <div class="slide" id="s1" style="display:flex">
+    <div class="slide-bg" id="bg-slide-1"></div>
+    <div class="overlay"></div>
+    <div class="content">
+      <div class="pills">
+        <span class="pill">CRIADORES</span>
+        <span class="pill">PRODUTIVIDADE</span>
+      </div>
+      <p class="acima">o problema de criar conteúdo</p>
+      <h1>PERDENDO <span class="destaque">TEMPO?</span></h1>
+      <p class="sub">Por que você gasta 4 horas num vídeo e a culpa não é sua.</p>
+      <p class="loop">...e tem uma razão para isso.</p>
+      <div class="footer">
+        <span>© 2026 SEU CANAL</span>
+        <span class="badge">ARRASTE ›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide" id="s2" style="display:none">
+    <div class="slide-bg" id="bg-slide-2"></div>
+    <div class="overlay"></div>
+    <div class="content">
+      <div class="pills">
+        <span class="pill">FRUSTRAÇÃO</span>
+        <span class="pill">CONCORRÊNCIA</span>
+      </div>
+      <p class="acima">a corrida injusta</p>
+      <h1>ELES SÃO <span class="destaque">RÁPIDOS</span></h1>
+      <p class="sub">Enquanto você edita um corte, a concorrência já postou três usando IA.</p>
+      <p class="loop">Mas isso tem solução. E é mais simples do que parece →</p>
+      <div class="footer">
+        <span>© 2026 SEU CANAL</span>
+        <span class="badge">ARRASTE ›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide" id="s3" style="display:none">
+    <div class="slide-bg" id="bg-slide-3"></div>
+    <div class="overlay"></div>
+    <div class="content">
+      <div class="pills">
+        <span class="pill">INTELIGÊNCIA ARTIFICIAL</span>
+        <span class="pill">ESCALA</span>
+      </div>
+      <p class="acima">o segredo revelado</p>
+      <h1>IA FAZ <span class="destaque">TUDO</span></h1>
+      <p class="sub">A IA edita, roteiriza e cria thumbnails em 10 minutos. Sem precisar de equipe.</p>
+      <p class="loop">E essa técnica tem um nome →</p>
+      <div class="footer">
+        <span>© 2026 SEU CANAL</span>
+        <span class="badge">ARRASTE ›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide" id="s4" style="display:none">
+    <div class="slide-bg" id="bg-slide-4"></div>
+    <div class="overlay"></div>
+    <div class="content">
+      <div class="pills">
+        <span class="pill">WORKFLOW</span>
+        <span class="pill">AUTOMAÇÃO</span>
+      </div>
+      <p class="acima">o método</p>
+      <h1>WORKFLOW <span class="destaque">X</span></h1>
+      <p class="sub">Isso se chama Workflow Automatizado. E quem usa multiplica a produção por 10.</p>
+      <p class="loop">Eu uso isso todo dia. Deixa eu te mostrar →</p>
+      <div class="footer">
+        <span>© 2026 SEU CANAL</span>
+        <span class="badge">ARRASTE ›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide" id="s5" style="display:none">
+    <div class="slide-bg" id="bg-slide-5"></div>
+    <div class="overlay"></div>
+    <div class="content">
+      <div class="pills">
+        <span class="pill">BASTIDORES</span>
+        <span class="pill">RESULTADOS</span>
+      </div>
+      <p class="acima">minha experiência</p>
+      <h1>EU <span class="destaque">TESTEI</span></h1>
+      <p class="sub">Eu, como criador, uso isso para postar todo dia sem burnout e sem barreiras técnicas.</p>
+      <p class="loop">E você pode começar agora. Só precisa de uma coisa →</p>
+      <div class="footer">
+        <span>© 2026 SEU CANAL</span>
+        <span class="badge">ARRASTE ›</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 -->
+  <div class="slide" id="s6" style="display:none">
+    <div class="slide-bg" id="bg-slide-6"></div>
+    <div class="overlay"></div>
+    <div class="content">
+      <div class="pills">
+        <span class="pill">COMUNIDADE</span>
+        <span class="pill">FUTURO</span>
+      </div>
+      <p class="acima">o próximo passo</p>
+      <h1>SE <span class="destaque">INSCREVE</span></h1>
+      <p class="sub">Segue o canal e na próxima semana você vai aprender a criar seu primeiro agente de IA.</p>
+      <button class="btn-cta">INSCREVER-SE AGORA</button>
+      <div class="footer">
+        <span>© 2026 SEU CANAL</span>
+        <span class="badge">FIM</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const PIXAZO_API_KEY = "844f1e9dbee147d4bc5bfb9ba1581734";
+const PIXAZO_ENDPOINT = "https://gateway.pixazo.ai/flux-1-schnell/v1/getData";
+
+const SLIDE_PROMPTS = [
+  { prompt: "A frustrated content creator staring at a glowing laptop screen in a dark room, editorial photography, light grey background with subtle noise texture, high contrast, cinematic depth of field, 8k", seed: 11 },
+  { prompt: "A fast blurred motion of a person working, multiple screens showing AI interfaces, editorial photography, light grey background with subtle noise texture, high contrast, cinematic depth of field, 8k", seed: 22 },
+  { prompt: "A glowing robotic hand shaking a human hand over a desk, editorial photography, light grey background with subtle noise texture, high contrast, cinematic depth of field, 8k", seed: 33 },
+  { prompt: "A complex futuristic flowchart floating in mid-air, editorial photography, light grey background with subtle noise texture, high contrast, cinematic depth of field, 8k", seed: 44 },
+  { prompt: "A confident creator smiling while holding a smartphone displaying rising charts, editorial photography, light grey background with subtle noise texture, high contrast, cinematic depth of field, 8k", seed: 55 },
+  { prompt: "A glowing 'SUBSCRIBE' button floating above a sleek metallic pedestal, editorial photography, light grey background with subtle noise texture, high contrast, cinematic depth of field, 8k", seed: 66 }
+];
+
+let currentSlide = 1;
+const TOTAL = 6;
+
+function showSlide(n) {
+  for (let i = 1; i <= TOTAL; i++) {
+    const el = document.getElementById("s" + i);
+    if (el) el.style.display = (i === n) ? "flex" : "none";
+  }
+  const counter = document.getElementById("slide-counter");
+  if (counter) counter.textContent = n + " / " + TOTAL;
+  currentSlide = n;
+}
+
+function changeSlide(dir) {
+  let next = currentSlide + dir;
+  if (next < 1) next = TOTAL;
+  if (next > TOTAL) next = 1;
+  showSlide(next);
+}
+
+async function generateImage(promptData, index) {
+  const status = document.getElementById("loading-status");
+  const bar = document.getElementById("loading-bar");
+  if (status) status.textContent = `Gerando imagem ${index + 1} de ${TOTAL}...`;
+  if (bar) bar.style.width = ((index / TOTAL) * 85) + "%";
+
+  try {
+    const res = await fetch(PIXAZO_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-cache",
+        "Ocp-Apim-Subscription-Key": PIXAZO_API_KEY
+      },
+      body: JSON.stringify({
+        prompt: promptData.prompt,
+        num_steps: 4,
+        seed: promptData.seed,
+        height: 1024,
+        width: 1024
+      })
+    });
+
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+
+    const imageUrl =
+      data.image_url || data.url || data.output ||
+      (data.images && data.images[0]) ||
+      (data.data && data.data.url);
+
+    const b64 =
+      data.image || data.base64 ||
+      (data.data && data.data.image);
+
+    let src = null;
+    if (imageUrl) src = imageUrl;
+    else if (b64) src = b64.startsWith("data:") ? b64 : "data:image/jpeg;base64," + b64;
+
+    if (src) {
+      const bg = document.getElementById("bg-slide-" + (index + 1));
+      if (bg) bg.style.backgroundImage = `url('${src}')`;
+      return true;
+    }
+
+    console.warn("Resposta inesperada slide " + (index + 1), data);
+    return false;
+
+  } catch (err) {
+    console.error("Erro slide " + (index + 1), err);
+    return false;
+  }
+}
+
+async function startGeneration() {
+  const overlay = document.getElementById("loading-overlay");
+  const errorEl = document.getElementById("loading-error");
+  const retryBtn = document.getElementById("btn-retry");
+  const bar = document.getElementById("loading-bar");
+  const status = document.getElementById("loading-status");
+
+  if (errorEl) errorEl.style.display = "none";
+  if (retryBtn) retryBtn.style.display = "none";
+  if (bar) bar.style.width = "0%";
+
+  let successCount = 0;
+
+  for (let i = 0; i < SLIDE_PROMPTS.length; i++) {
+    const ok = await generateImage(SLIDE_PROMPTS[i], i);
+    if (ok) successCount++;
+    await new Promise(r => setTimeout(r, 500));
+  }
+
+  if (bar) bar.style.width = "100%";
+
+  if (successCount === 0) {
+    if (status) status.textContent = "Erro ao conectar à API.";
+    if (errorEl) {
+      errorEl.textContent = "Verifique sua API Key em pixazo.ai e tente novamente.";
+      errorEl.style.display = "block";
+    }
+    if (retryBtn) retryBtn.style.display = "block";
+    return;
+  }
+
+  if (status) status.textContent = `✅ ${successCount}/${TOTAL} imagens geradas!`;
+
+  await new Promise(r => setTimeout(r, 900));
+
+  if (overlay) overlay.style.display = "none";
+  const container = document.getElementById("carousel-container");
+  const controls = document.getElementById("controles");
+  if (container) container.style.display = "block";
+  if (controls) controls.style.display = "flex";
+  showSlide(1);
+}
+
+async function downloadAllPNG() {
+  const btn = document.getElementById("btn-download");
+  const originalText = btn.textContent;
+  btn.textContent = "⏳ Exportando...";
+  btn.disabled = true;
+
+  for (let i = 1; i <= TOTAL; i++) {
+    showSlide(i);
+    await new Promise(r => setTimeout(r, 300));
+
+    try {
+      const slideEl = document.getElementById("s" + i);
+      const dataUrl = await htmlToImage.toPng(slideEl, {
+        width: 1080,
+        height: 1080,
+        backgroundColor: null
+      });
+
+      const link = document.createElement("a");
+      link.download = `slide-${i}-carousel.png`;
+      link.href = dataUrl;
+      link.click();
+
+      await new Promise(r => setTimeout(r, 400));
+    } catch (err) {
+      console.error("Erro ao exportar slide " + i, err);
+    }
+  }
+
+  showSlide(1);
+  btn.textContent = originalText;
+  btn.disabled = false;
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  startGeneration();
+});
+</script>
+</body>
+</html>
